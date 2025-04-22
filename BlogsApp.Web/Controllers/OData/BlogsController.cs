@@ -1,12 +1,16 @@
-﻿using System;
-using System.Data.Entity;
+using System;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
-using System.Web.Http;
-using System.Web.OData;
+using Microsoft.AspNetCore.OData.Query;
+using Microsoft.AspNetCore.OData.Routing.Controllers;
+using Microsoft.AspNetCore.OData.Results;
+using Microsoft.AspNetCore.OData.Deltas;
 using BlogsApp.Core;
 using BlogsApp.Core.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 
 namespace BlogsApp.Web.Controllers.OData
 {
@@ -19,88 +23,88 @@ namespace BlogsApp.Web.Controllers.OData
             _db = dbContext;
         }
 
-        // GET: odata/Blogs
+        // GET: api/Blogs
         [EnableQuery]
-        [HttpGet]
         public IQueryable<Blog> GetBlogs()
         {
             return _db.Blogs;
         }
 
-        // GET: odata/Blogs(5)
+        // GET: api/Blogs/5
+        [HttpGet("{id}")]
         [EnableQuery]
-        [HttpGet]
-        public SingleResult<Blog> GetBlog(Guid key)
+        public async Task<ActionResult<Blog>> GetBlog(Guid id)
         {
-            return SingleResult.Create(_db.Blogs.Where(b => b.Id == key));
-        }
+            var blog = await _db.Blogs.FindAsync(id);
 
-        // PATCH: odata/Blogs1(5)
-        [AcceptVerbs("PATCH", "MERGE")]
-        [HttpPatch]
-        public async Task<IHttpActionResult> Patch(Guid key, Delta<Blog> patch)
-        {
-            Validate(patch.GetInstance());
-
-            if (!ModelState.IsValid)
-            {
-                return BadRequest(ModelState);
-            }
-
-            var blog = await _db.Blogs.FindAsync(key);
             if (blog == null)
             {
                 return NotFound();
             }
 
-            patch.Patch(blog);
-            _db.Entry(blog).State = EntityState.Modified;
-
-            await _db.SaveChangesAsync();
-
-            return Updated(blog);
+            return blog;
         }
 
-        // POST: odata/Blogs
-        [HttpPost]
-        public async Task<IHttpActionResult> Post(Blog blog)
+        // PATCH: api/Blogs/5
+        [HttpPatch("{id}")]
+        public async Task<IActionResult> PatchBlog(Guid id, [FromBody] Blog blogUpdate)
         {
-            blog.Id = Guid.NewGuid();
-
-            if (!ModelState.IsValid)
+            if (id != blogUpdate.Id)
             {
-                return BadRequest(ModelState);
+                return BadRequest();
             }
 
+            _db.Entry(blogUpdate).State = EntityState.Modified;
+
+            try
+            {
+                await _db.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                if (!BlogExists(id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+
+            return NoContent();
+        }
+
+        // POST: api/Blogs
+        [HttpPost]
+        public async Task<ActionResult<Blog>> PostBlog( [FromBody] Blog blog)
+        {
+            blog.Id = Guid.NewGuid();
             _db.Blogs.Add(blog);
             await _db.SaveChangesAsync();
 
-            return Created(blog);
+            return CreatedAtAction(nameof(GetBlog), new { id = blog.Id }, blog);
         }
 
-        // DELETE: odata/Blogs(5)
-        [HttpDelete]
-        public async Task<IHttpActionResult> Delete(Guid key)
+        // DELETE: api/Blogs/5
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteBlog(Guid id)
         {
-            var entity = await _db.Blogs.FindAsync(key);
-            if (entity == null)
+            var blog = await _db.Blogs.FindAsync(id);
+            if (blog == null)
             {
                 return NotFound();
             }
 
-            _db.Blogs.Remove(entity);
+            _db.Blogs.Remove(blog);
             await _db.SaveChangesAsync();
 
-            return StatusCode(HttpStatusCode.OK);
+            return NoContent();
         }
 
-        protected override void Dispose(bool disposing)
+        private bool BlogExists(Guid id)
         {
-            if (disposing)
-            {
-                _db.Dispose();
-            }
-            base.Dispose(disposing);
+            return _db.Blogs.Any(e => e.Id == id);
         }
     }
 }

@@ -1,64 +1,86 @@
-﻿using System;
-using System.Net.Http.Formatting;
-using System.Reflection;
-using System.Runtime.InteropServices;
-using System.Web.Http;
-using System.Web.OData.Builder;
-using System.Web.OData.Extensions;
-using Autofac;
-using Autofac.Integration.WebApi;
-using BlogsApp.Core;
+/* Added by CTA: Please add the correponding references..If certs are not provided for deployment communication will be on http, please remove the https section of the kestrel config in appsettings.json and also remove middleware component app.UseHttpsRedirection(); */
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using BlogsApp.Core.Models;
-using Microsoft.Owin;
-using Newtonsoft.Json;
-using Owin;
-using Swashbuckle.Application;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.HttpsPolicy;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OData;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Microsoft.OData.Edm;
+using Microsoft.OData.ModelBuilder;
 
-[assembly: OwinStartup(typeof(BlogsApp.Web.Startup))]
 namespace BlogsApp.Web
 {
     public class Startup
     {
-        public void Configuration(IAppBuilder app)
+        public Startup(IConfiguration configuration)
         {
+            Configuration = configuration;
+        }
 
-            var containerBuilder = new ContainerBuilder();
-            containerBuilder.RegisterModule(new ModuloCore());
-            containerBuilder.RegisterApiControllers(Assembly.GetExecutingAssembly());
-            var container = containerBuilder.Build();
+        public IConfiguration Configuration { get; }
 
-            var config = new HttpConfiguration
+        // This method gets called by the runtime. Use this method to add services to the container.
+        public void ConfigureServices(IServiceCollection services)
+        {
+            // Register BlogsDbContext with the connection string
+            services.AddDbContext<BlogsDbContext>(options =>
+                options.UseSqlServer(Configuration.GetConnectionString("BlogsDbContext")));
+            services.AddControllers()
+                    .AddOData(opt => opt.AddRouteComponents("odata", GetEdmModel())
+                            .Filter()
+                            .Select()
+                            .Expand()
+                            .OrderBy()
+                            .SetMaxTop(100)
+                            .Count());
+        }
+
+        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        {
+            if (env.IsDevelopment())
             {
-                DependencyResolver = new AutofacWebApiDependencyResolver(container)
-            };
+                app.UseDeveloperExceptionPage();
+            }
 
-            config.MapHttpAttributeRoutes();
+            app.UseHttpsRedirection();
+            app.UseRouting();
+            app.UseAuthorization();
 
-            config.Routes.MapHttpRoute(
-                name: "DefaultApi",
-                routeTemplate: "api/{controller}/{id}",
-                defaults: new { id = RouteParameter.Optional }
-            );
+            app.UseDefaultFiles(new DefaultFilesOptions
+            {
+                DefaultFileNames = new List<string> { "index.html" }
+            });
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                ServeUnknownFileTypes = true,
+                DefaultContentType = "text/html"
+            });
 
-            var builder = new ODataConventionModelBuilder();
-            builder.EntitySet<Blog>("Blogs");
-            builder.EntitySet<Post>("Posts");
-            config.MapODataServiceRoute("odata", "odata", builder.GetEdmModel());
-            config.Filter().Expand().Select().OrderBy().MaxTop(null).Count();
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllers();
+                endpoints.MapControllerRoute(
+                    name: "default",
+                    pattern: "api/{controller=Home}/{action=Index}/{id?}");
+            });
+        }
 
-            config.EnableSwagger(c =>
-                {
-                    c.SingleApiVersion("v1", $"BlogsApp.Web - running on OS: {RuntimeInformation.OSDescription}, Framework: {RuntimeInformation.FrameworkDescription}");
-                    c.PrettyPrint();
-                    c.IgnoreObsoleteActions();
-                }).EnableSwaggerUi();
-
-            // JSON formatter
-            JsonMediaTypeFormatter formatter = config.Formatters.JsonFormatter;
-            formatter.SerializerSettings.DateTimeZoneHandling = DateTimeZoneHandling.Local;
-
-            app.UseWebApi(config);
-
+        IEdmModel GetEdmModel()
+        {
+            var odataBuilder = new ODataConventionModelBuilder();
+            odataBuilder.EntitySet<Blog>("Blogs");
+            odataBuilder.EntitySet<Post>("Posts");
+            return odataBuilder.GetEdmModel();
         }
     }
 }

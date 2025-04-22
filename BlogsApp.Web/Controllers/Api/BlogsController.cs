@@ -1,15 +1,15 @@
-﻿using System;
-using System.Data.Entity;
+using System;
 using System.Threading.Tasks;
-using System.Web.Http;
+using Microsoft.EntityFrameworkCore;
 using BlogsApp.Core;
 using BlogsApp.Core.Models;
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace BlogsApp.Web.Controllers.Api
 {
     [Route("api/blogs")]
-    public class ApiBlogsController : ApiController
-    {
+[ApiController]    public class ApiBlogsController :ControllerBase    {
         private readonly BlogsDbContext _db;
 
         public ApiBlogsController(BlogsDbContext dbContext)
@@ -18,14 +18,14 @@ namespace BlogsApp.Web.Controllers.Api
         }
 
         [HttpGet]
-        public async Task<IHttpActionResult> Get()
+        public async Task<IActionResult> Get()
         {
             return Ok(await _db.Blogs.ToListAsync());
         }
 
         [Route("api/blogs/{id}")]
         [HttpGet]
-        public async Task<IHttpActionResult> Get(Guid id)
+        public async Task<IActionResult> Get(Guid id)
         {
             var blog = await _db.Blogs
                     .FirstOrDefaultAsync(e => e.Id == id);
@@ -35,7 +35,7 @@ namespace BlogsApp.Web.Controllers.Api
         }
 
         [HttpPost]
-        public async Task<IHttpActionResult> Post(Blog blog)
+        public async Task<IActionResult> Post(Blog blog)
         {
             _db.Blogs.Add(blog);
             await _db.SaveChangesAsync();
@@ -43,7 +43,7 @@ namespace BlogsApp.Web.Controllers.Api
         }
 
         [HttpDelete]
-        public async Task<IHttpActionResult> Delete(Guid id)
+        public async Task<IActionResult> Delete(Guid id)
         {
             var blog = await _db.Blogs
                 .FirstOrDefaultAsync(e => e.Id == id);
@@ -55,7 +55,7 @@ namespace BlogsApp.Web.Controllers.Api
         }
 
         [HttpPut]
-        public async Task<IHttpActionResult> Put(Guid id, Blog blog)
+        public async Task<IActionResult> Put(Guid id, Blog blog)
         {
             if (id != blog.Id)
                 return BadRequest();
