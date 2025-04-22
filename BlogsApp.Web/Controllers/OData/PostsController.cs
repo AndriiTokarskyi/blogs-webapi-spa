@@ -9,10 +9,12 @@ using BlogsApp.Core;
 using BlogsApp.Core.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.OData.Deltas;
+using Microsoft.AspNetCore.OData.Query;
+using Microsoft.AspNetCore.OData.Results;
 
 namespace BlogsApp.Web.Controllers
 {
-    [Route("api/[controller]")]
     public class PostsController : ControllerBase
     {
         private readonly BlogsDbContext _db;
@@ -22,71 +24,45 @@ namespace BlogsApp.Web.Controllers
             _db = dbContext;
         }
 
-        // GET: api/Posts
-        [HttpGet]
-        public async Task<ActionResult<IEnumerable<Post>>> GetPosts()
+        // GET: odata/Posts
+        [EnableQuery]
+        public IQueryable<Post> GetPosts()
         {
-            return Ok(await _db.Posts.ToListAsync());
+            return _db.Posts;
         }
 
-        // GET: api/Posts/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Post>> GetPost(Guid id)
+        // GET: odata/Posts(5)
+        [EnableQuery]
+        public SingleResult<Post> GetPost(Guid key)
         {
-            var post = await _db.Posts.FindAsync(id);
+            return SingleResult.Create(_db.Posts.Where(post => post.Id == key));
+        }
 
+        // PATCH: odata/Posts(5)
+        [AcceptVerbs("PATCH", "MERGE")]
+        public async Task<IActionResult> Patch(Guid key, Delta<Post> patch)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var post = await _db.Posts.FindAsync(key);
             if (post == null)
             {
                 return NotFound();
             }
 
-            return post;
-        }
-
-        // PATCH: api/Posts/5
-        [HttpPatch("{id}")]
-        public async Task<IActionResult> PatchPost(Guid id, [FromBody] Post postUpdate)
-        {
-            if (id != postUpdate.Id)
-            {
-                return BadRequest();
-            }
-
-            var post = await _db.Posts.FindAsync(id);
-            if (post == null)
-            {
-                return NotFound();
-            }
-
-            // Update properties
-            post.Title = postUpdate.Title;
-            post.Content = postUpdate.Content;
-            // Add other properties as needed
-
+            patch.Patch(post);
             _db.Entry(post).State = EntityState.Modified;
 
-            try
-            {
-                await _db.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                if (!PostExists(id))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
+            await _db.SaveChangesAsync();
 
-            return NoContent();
+            return Ok(post);
         }
 
-        // POST: api/Posts
-        [HttpPost]
-        public async Task<ActionResult<Post>> PostPost([FromBody] Post post)
+        // POST: odata/Posts
+        public async Task<IActionResult> Post([FromBody] Post post)
         {
             post.Id = Guid.NewGuid();
 
@@ -100,14 +76,13 @@ namespace BlogsApp.Web.Controllers
             _db.Posts.Add(post);
             await _db.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetPost), new { id = post.Id }, post);
+            return CreatedAtAction(nameof(GetPost), new { key = post.Id }, post);
         }
 
-        // DELETE: api/Posts/5
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeletePost(Guid id)
+        // DELETE: odata/Posts(5)
+        public async Task<IActionResult> Delete(Guid key)
         {
-            var post = await _db.Posts.FindAsync(id);
+            Post post = await _db.Posts.FindAsync(key);
             if (post == null)
             {
                 return NotFound();
@@ -116,26 +91,15 @@ namespace BlogsApp.Web.Controllers
             _db.Posts.Remove(post);
             await _db.SaveChangesAsync();
 
-            return NoContent();
+            return StatusCode(StatusCodes.Status204NoContent);
         }
 
-        // GET: api/Posts/5/Blog
-        [HttpGet("{id}/Blog")]
-        public async Task<ActionResult<Blog>> GetBlog(Guid id)
+        // GET: odata/Posts(5)/Blog
+        [EnableQuery]
+        public SingleResult<Blog> GetBlog(Guid key)
         {
-            var post = await _db.Posts.Include(p => p.Blog).FirstOrDefaultAsync(p => p.Id == id);
-
-            if (post == null)
-            {
-                return NotFound();
-            }
-
-            return post.Blog;
+            return SingleResult.Create(_db.Posts.Where(m => m.Id == key).Select(m => m.Blog));
         }
 
-        private bool PostExists(Guid id)
-        {
-            return _db.Posts.Any(e => e.Id == id);
-        }
     }
 }

@@ -33,7 +33,13 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
-  <PropertyGroup />
+  <PropertyGroup>
+    <UserSecretsId>134988a4-9b70-48e8-9b6c-2b1548677e22</UserSecretsId>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BlogsApp.Core/BlogsApp.Core.csproj" />
+  </ItemGroup>
   <ItemGroup>
     <Content Update="wwwroot\**">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -41,21 +47,26 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.21.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OData" Version="8.2.3" />
     <PackageReference Include="Microsoft.AspNetCore.Owin" Version="6.0.29" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics" Version="*" />
-    <PackageReference Include="Microsoft.AspNetCore.OData" Version="8.2.3" />
     <PackageReference Include="System.Runtime.InteropServices.RuntimeInformation" Version="4.3.0" />
+    <PackageReference Include="Autofac" Version="8.1.0" />
+    <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="8.1.0" />
     <PackageReference Include="Microsoft.OData.Core" Version="[7.16.0, 8.0.0)" />
     <PackageReference Include="System.Diagnostics.Debug" Version="4.3.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="System.Threading.Tasks" Version="4.3.0" />
+    <PackageReference Include="Microsoft.Spatial" Version="[7.16.0, 8.0.0)" />
     <PackageReference Include="System.Collections" Version="4.3.0" />
     <PackageReference Include="jQuery" Version="3.7.0" />
     <PackageReference Include="System.Spatial" Version="5.8.5" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.4" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.2" />
     <PackageReference Include="System.Linq" Version="4.3.0" />
     <PackageReference Include="System.Linq.Expressions" Version="4.3.0" />
-    <PackageReference Include="Microsoft.OData.Edm" Version="8.2.3" />
+    <PackageReference Include="Microsoft.OData.Edm" Version="[7.16.0, 8.0.0)" />
     <PackageReference Include="bootstrap" Version="5.3.1" />
     <PackageReference Include="System.Globalization" Version="4.3.0" />
     <PackageReference Include="Microsoft.Data.Edm" Version="5.8.5" />
@@ -63,11 +74,8 @@
     <PackageReference Include="System.Resources.ResourceManager" Version="4.3.0" />
     <PackageReference Include="Modernizr" Version="2.8.3" />
     <PackageReference Include="Respond" Version="1.4.2" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.4" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.2" />
     <PackageReference Include="System.ComponentModel" Version="4.3.0" />
     <PackageReference Include="System.Threading" Version="4.3.0" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="../BlogsApp.Core/BlogsApp.Core.csproj" />
   </ItemGroup>
 </Project>
