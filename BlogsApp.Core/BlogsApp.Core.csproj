@@ -50,7 +50,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="ContextFactory.cs" />
     <Compile Include="Models\Blog.cs" />
     <Compile Include="Models\BlogsDbContext.cs" />
     <Compile Include="Models\Post.cs" />

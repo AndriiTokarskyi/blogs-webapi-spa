@@ -15,9 +15,9 @@ namespace BlogsApp.Web.Controllers.OData
     {
         private readonly BlogsDbContext _db;
 
-        public PostsController(ContextFactory contextFactory)
+        public PostsController(BlogsDbContext dbContext)
         {
-            _db = contextFactory.GetContext<BlogsDbContext>();
+            _db = dbContext;
         }
 
         // GET: odata/Posts

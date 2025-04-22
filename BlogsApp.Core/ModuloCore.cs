@@ -1,4 +1,5 @@
 ﻿using Autofac;
+using BlogsApp.Core.Models;
 
 namespace BlogsApp.Core
 {
@@ -7,7 +8,7 @@ namespace BlogsApp.Core
     {
         protected override void Load(ContainerBuilder builder)
         {
-            builder.RegisterType<ContextFactory>().AsSelf().SingleInstance();
+            builder.RegisterType<BlogsDbContext>().AsSelf();
         }
     }
 }
