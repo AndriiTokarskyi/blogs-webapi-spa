@@ -208,7 +208,6 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SimpleAuthorizationServerProvider.cs" />
     <Compile Include="Startup.cs" />
-    <Compile Include="SwaggerFilter.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="app\app.js" />

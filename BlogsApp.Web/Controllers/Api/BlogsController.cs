@@ -7,7 +7,6 @@ using BlogsApp.Core.Models;
 
 namespace BlogsApp.Web.Controllers.Api
 {
-    //[Authorize]
     [Route("api/blogs")]
     public class ApiBlogsController : ApiController
     {
@@ -18,18 +17,20 @@ namespace BlogsApp.Web.Controllers.Api
             _contextFactory = contextFactory;
         }
 
+        [HttpGet]
         public async Task<IHttpActionResult> Get()
         {
-            using (var db = _contextFactory.GetContext<SpaContext>())
+            using (var db = _contextFactory.GetContext<BlogsDbContext>())
             {
                 return Ok(await db.Blogs.ToListAsync());
             }
         }
 
         [Route("api/blogs/{id}")]
+        [HttpGet]
         public async Task<IHttpActionResult> Get(Guid id)
         {
-            using (var db = _contextFactory.GetContext<SpaContext>())
+            using (var db = _contextFactory.GetContext<BlogsDbContext>())
             {
                 var blog = await db.Blogs
                     .FirstOrDefaultAsync(e => e.Id == id);
@@ -39,9 +40,10 @@ namespace BlogsApp.Web.Controllers.Api
             }
         }
 
+        [HttpPost]
         public async Task<IHttpActionResult> Post(Blog blog)
         {
-            using (var db = _contextFactory.GetContext<SpaContext>())
+            using (var db = _contextFactory.GetContext<BlogsDbContext>())
             {
                 db.Blogs.Add(blog);
                 await db.SaveChangesAsync();
@@ -49,9 +51,10 @@ namespace BlogsApp.Web.Controllers.Api
             }
         }
 
+        [HttpDelete]
         public async Task<IHttpActionResult> Delete(Guid id)
         {
-            using (var db = _contextFactory.GetContext<SpaContext>())
+            using (var db = _contextFactory.GetContext<BlogsDbContext>())
             {
                 var blog = await db.Blogs
                     .FirstOrDefaultAsync(e => e.Id == id);
@@ -63,11 +66,12 @@ namespace BlogsApp.Web.Controllers.Api
             }
         }
 
+        [HttpPut]
         public async Task<IHttpActionResult> Put(Guid id, Blog blog)
         {
             if (id != blog.Id)
                 return BadRequest();
-            using (var db = _contextFactory.GetContext<SpaContext>())
+            using (var db = _contextFactory.GetContext<BlogsDbContext>())
             {
                 db.Entry(blog).State = EntityState.Modified;
                 await db.SaveChangesAsync();

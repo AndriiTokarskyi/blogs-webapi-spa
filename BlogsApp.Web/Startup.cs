@@ -10,7 +10,6 @@ using Autofac.Integration.WebApi;
 using BlogsApp.Core;
 using BlogsApp.Core.Models;
 using Microsoft.Owin;
-using Microsoft.Owin.Security.OAuth;
 using Newtonsoft.Json;
 using Owin;
 using Swashbuckle.Application;
@@ -50,7 +49,6 @@ namespace BlogsApp.Web
             config.EnableSwagger(c =>
                 {
                     c.SingleApiVersion("v1", $"BlogsApp.Web - running on OS: {RuntimeInformation.OSDescription}, Framework: {RuntimeInformation.FrameworkDescription}");
-                    c.OperationFilter<SwaggerFilter>();
                     c.PrettyPrint();
                     c.IgnoreObsoleteActions();
                 }).EnableSwaggerUi();
@@ -58,17 +56,6 @@ namespace BlogsApp.Web
             // JSON formatter
             JsonMediaTypeFormatter formatter = config.Formatters.JsonFormatter;
             formatter.SerializerSettings.DateTimeZoneHandling = DateTimeZoneHandling.Local;
-
-            var oAuthServerOptions = new OAuthAuthorizationServerOptions()
-            {
-                AllowInsecureHttp = true,
-                TokenEndpointPath = new PathString("/token"),
-                AccessTokenExpireTimeSpan = TimeSpan.FromMinutes(60),
-                Provider = new SimpleAuthorizationServerProvider()
-            };
-            // Token Generation
-            app.UseOAuthAuthorizationServer(oAuthServerOptions);
-            app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions());
 
             app.UseWebApi(config);
 

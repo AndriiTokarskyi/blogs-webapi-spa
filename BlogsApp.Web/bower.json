@@ -4,7 +4,7 @@
   "authors": [
     "SinTel"
   ],
-  "description": "Base SPA",
+  "description": "Blogs App",
   "main": "index.html",
   "dependencies": {
     "bootstrap": "^3.3.7",

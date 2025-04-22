@@ -13,15 +13,16 @@ namespace BlogsApp.Web.Controllers.OData
 {
     public class PostsController : ODataController
     {
-        private readonly SpaContext _db;
+        private readonly BlogsDbContext _db;
 
         public PostsController(ContextFactory contextFactory)
         {
-            _db = contextFactory.GetContext<SpaContext>();
+            _db = contextFactory.GetContext<BlogsDbContext>();
         }
 
         // GET: odata/Posts
         [EnableQuery]
+        [HttpGet]
         public IQueryable<Post> GetPosts()
         {
             return _db.Posts;
@@ -29,6 +30,7 @@ namespace BlogsApp.Web.Controllers.OData
 
         // GET: odata/Posts(5)
         [EnableQuery]
+        [HttpGet]
         public SingleResult<Post> GetPost(Guid key)
         {
             return SingleResult.Create(_db.Posts.Where(post => post.Id == key));
@@ -36,6 +38,7 @@ namespace BlogsApp.Web.Controllers.OData
 
         // PATCH: odata/Posts(5)
         [AcceptVerbs("PATCH", "MERGE")]
+        [HttpPatch]
         public async Task<IHttpActionResult> Patch(Guid key, Delta<Post> patch)
         {
             Validate(patch.GetInstance());
@@ -60,6 +63,7 @@ namespace BlogsApp.Web.Controllers.OData
         }
 
         // POST: odata/Posts
+        [HttpPost]
         public async Task<IHttpActionResult> Post(Post post)
         {
             post.Id = Guid.NewGuid();
@@ -78,6 +82,7 @@ namespace BlogsApp.Web.Controllers.OData
         }
 
         // DELETE: odata/Posts(5)
+        [HttpDelete]
         public async Task<IHttpActionResult> Delete(Guid key)
         {
             Post post = await _db.Posts.FindAsync(key);
@@ -94,6 +99,7 @@ namespace BlogsApp.Web.Controllers.OData
 
         // GET: odata/Posts(5)/Blog
         [EnableQuery]
+        [HttpGet]
         public SingleResult<Blog> GetBlog(Guid key)
         {
             return SingleResult.Create(_db.Posts.Where(m => m.Id == key).Select(m => m.Blog));
