@@ -51,7 +51,6 @@
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics" Version="*" />
     <PackageReference Include="System.Runtime.InteropServices.RuntimeInformation" Version="4.3.0" />
     <PackageReference Include="Autofac" Version="8.1.0" />
-    <PackageReference Include="Autofac.Extensions.DependencyInjection" Version="8.1.0" />
     <PackageReference Include="Microsoft.OData.Core" Version="[7.16.0, 8.0.0)" />
     <PackageReference Include="System.Diagnostics.Debug" Version="4.3.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
