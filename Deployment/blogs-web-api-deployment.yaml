@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blogs-web-api
+  namespace: blogs-app-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: blogs-web-api
+  template:
+    metadata:
+      labels:
+        app: blogs-web-api
+    spec:
+      containers:
+        - name: blogs-web-api
+          image: 022698001278.dkr.ecr.us-east-1.amazonaws.com/samp/amazon-q-web-demo:latest
+          ports:
+            - containerPort: 5000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          env:
+            - name: ConnectionStrings__BlogsDbContext
+              valueFrom:
+                secretKeyRef:
+                  name: blogs-web-api-db-credentials
+                  key: blogsAppDbConnectionString

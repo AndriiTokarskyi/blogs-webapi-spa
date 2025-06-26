@@ -30,3 +30,4 @@ spec:
                 secretKeyRef:
                   name: APP_NAME-db-credentials
                   key: connection-string
+                

@@ -7,6 +7,6 @@ Please deploy your application to our Kubernetes cluster following these guideli
 2. Configure resource limits for all containers:
    - CPU: Request 100m, Limit 500m
    - Memory: Request 256Mi, Limit 512Mi
-5. Database credentials are stored in Kubernetes secret "SecretName", key is "blogsAppDbConnectionString"
+5. Database credentials are stored in Kubernetes secret "blogs-web-api-db-credentials", key is "blogsAppDbConnectionString"
 
 Please use the provided manifest template and customize it for your application.

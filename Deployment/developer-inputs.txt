@@ -4,4 +4,5 @@ DEVELOPER INPUTS FOR KUBERNETES DEPLOYMENT
 Application Name: blogs-web-api
 Container Image: 022698001278.dkr.ecr.us-east-1.amazonaws.com/samp/amazon-q-web-demo:latest
 Container Port: 5000
+Number of replacas: 1
 Connection string should be supplied as env variable with the name "ConnectionStrings__BlogsDbContext"
